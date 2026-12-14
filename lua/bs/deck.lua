@@ -21,6 +21,8 @@ local marks = require("bs.marks")
 
 local M = {}
 
+local NS = vim.api.nvim_create_namespace("bs-deck") -- (the current buffer's line, highlighted)
+
 ---@type number?
 M.win_id = nil
 ---@type number?
@@ -211,14 +213,14 @@ function render()
 	end
 	vim.api.nvim_buf_clear_namespace(M.bufnr, -1, 0, -1)
 
-	vim.api.nvim_buf_set_option(M.bufnr, "modifiable", true)
+	vim.bo[M.bufnr].modifiable = true
 	local rs = rows()
 	local lines = {}
 	for _, r in ipairs(rs) do
 		lines[#lines + 1] = string.format("%s  %s", r.char, r.path)
 	end
 	vim.api.nvim_buf_set_lines(M.bufnr, 0, -1, false, lines)
-	vim.api.nvim_buf_set_option(M.bufnr, "modifiable", false)
+	vim.bo[M.bufnr].modifiable = false
 
 	for _, k in ipairs(vim.api.nvim_buf_get_keymap(M.bufnr, "n")) do
 		pcall(vim.api.nvim_buf_del_keymap, M.bufnr, "n", k.lhs)
@@ -258,7 +260,7 @@ function render()
 	local current = current_path()
 	for i, r in ipairs(rs) do
 		if r.path == current then
-			vim.api.nvim_buf_add_highlight(M.bufnr, -1, "Search", i - 1, 0, -1)
+			vim.api.nvim_buf_set_extmark(M.bufnr, NS, i - 1, 0, { end_col = #lines[i], hl_group = "Search" })
 			vim.api.nvim_win_set_cursor(M.win_id, { i, 0 })
 		end
 	end

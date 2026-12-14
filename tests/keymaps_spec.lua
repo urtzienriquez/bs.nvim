@@ -48,6 +48,13 @@ describe("bs deck", function()
 		deck.open()
 		local lines = vim.api.nvim_buf_get_lines(deck.bufnr, 0, -1, false)
 		assert.are.same(1, #lines)
+		assert.is_false(vim.bo[deck.bufnr].modifiable)
+		-- the current file's row, highlighted (all of it)
+		local hl = vim.tbl_filter(function(m)
+			return m[4].hl_group == "Search"
+		end, vim.api.nvim_buf_get_extmarks(deck.bufnr, -1, 0, -1, { details = true }))
+		assert.are.same(1, #hl)
+		assert.are.same({ 0, 0, #lines[1] }, { hl[1][2], hl[1][3], hl[1][4].end_col })
 
 		deck.close()
 	end)
